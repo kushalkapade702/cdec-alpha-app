@@ -1,5 +1,3 @@
-// Frontend Terraform pipeline
-// Requires: terraform, aws-frontend-terraform credentials, terraform.tfvars and backend.hcl in TF_DIR
 
 pipeline {
     agent {
@@ -8,36 +6,40 @@ pipeline {
 
     environment {
         TF_DIR = 'infrastructure/frontend'
-        AWS_DEFAULT_REGION = 'ap-southeast-2'
+        AWS_DEFAULT_REGION = 'us-east-1'
+    }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
     }
 
     stages {
 
         stage('Checkout') {
             steps {
-               git url: 'https://github.com/kushalkapade702/cdec-alpha-app.git', branch: 'main'
+                git url: 'https://github.com/kushalkapade702/cdec-alpha-app.git',
+                    branch: 'main'
             }
         }
 
-       
-stage('Terraform Init') {
-    steps {
-        withCredentials([[
-            $class: 'AmazonWebServicesCredentialsBinding',
-            credentialsId: 'aws-frontend-terraform',
-            accessKeyVariable: 'AWS_ACCESS_KEY_ID',
-            secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'
-        ]]) {
-            dir(env.TF_DIR) {
-                sh '''
-                    aws sts get-caller-identity
-                    terraform init -input=false
-                '''
+        stage('Terraform Init') {
+            steps {
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'aws-frontend-terraform',
+                    accessKeyVariable: 'AWS_ACCESS_KEY_ID',
+                    secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'
+                ]]) {
+                    dir(env.TF_DIR) {
+                        sh '''
+                            aws sts get-caller-identity
+                            terraform init -input=false
+                        '''
+                    }
+                }
             }
         }
-    }
-}
-
 
         stage('Terraform Validate') {
             steps {
@@ -56,25 +58,28 @@ stage('Terraform Init') {
                     secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'
                 ]]) {
                     dir(env.TF_DIR) {
-                        sh 'terraform plan -input=false -var-file=terraform.tfvars'
+                        sh '''
+                            terraform plan \
+                                -input=false \
+                                -var-file=terraform.tfvars
+                        '''
                     }
                 }
             }
         }
+    }
 
-        stage('Terraform Apply') {
-            steps {
-                withCredentials([[
-                    $class: 'AmazonWebServicesCredentialsBinding',
-                    credentialsId: 'aws-frontend-terraform',
-                    accessKeyVariable: 'AWS_ACCESS_KEY_ID',
-                    secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'
-                ]]) {
-                    dir(env.TF_DIR) {
-                        sh 'terraform apply -input=false -auto-approve -var-file=terraform.tfvars'
-                    }
-                }
-            }
+    post {
+        success {
+            echo 'Terraform plan completed successfully. No AWS infrastructure was changed.'
+        }
+
+        failure {
+            echo 'Terraform pipeline failed. Check the Jenkins console output.'
+        }
+
+        always {
+            echo 'Frontend Terraform pipeline execution finished.'
         }
     }
 }
