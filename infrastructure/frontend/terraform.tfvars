@@ -15,4 +15,4 @@ cloudfront_aliases = [
   "www.starkindustries.click"
 ]
 
-acm_certificate_arn = "YOUR_VERIFIED_ACM_CERTIFICATE_ARN"
+acm_certificate_arn = "arn:aws:acm:us-east-1:262370457621:certificate/0be43778-2bb4-42bb-bf7b-201c8bacbc19"
