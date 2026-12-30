@@ -1,11 +1,15 @@
-# Copy to terraform.tfvars. Do not commit terraform.tfvars.
-
 aws_region  = "us-east-1"
 environment = "dev"
 application = "cdec-alpha-cbzpb3738"
 
-acm_certificate_arn = "arn:aws:acm:us-east-1:593402827940:certificate/c7a03da2-5599-4764-82ad-927baff32f0c"
+bucket_name = "cdec-alpha-cbzpb3738-frontend-kushal2154"
 
-# Use a domain you own — example.com is reserved by AWS and will fail
+cloudfront_aliases = [
+  "starkindustries.click",
+  "www.starkindustries.click"
+]
+
 dns_zone_name   = "starkindustries.click"
-dns_record_name = "www.starkindustries.click"
+dns_record_name = ""
+
+acm_certificate_arn = "YOUR_VERIFIED_ACM_CERTIFICATE_ARN"
