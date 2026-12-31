@@ -1,5 +1,65 @@
-stage('Apply') {
-    steps {
-        sh 'terraform apply -input=false -auto-approve -var-file=terraform.tfvars'
+
+pipeline {
+    agent {
+        label 'ecs2'
+    }
+
+    environment {
+        TF_DIR = 'infrastructure/frontend'
+        AWS_DEFAULT_REGION = 'us-east-1'
+    }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Terraform Init') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh 'terraform init -input=false'
+                }
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh 'terraform validate'
+                }
+            }
+        }
+
+        stage('Plan') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh 'terraform plan -input=false -var-file=terraform.tfvars -out=tfplan'
+                }
+            }
+        }
+
+        stage('Apply') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh 'terraform apply -input=false -auto-approve tfplan'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Terraform deployment completed successfully.'
+        }
+        failure {
+            echo 'Terraform pipeline failed. Check the console output.'
+        }
     }
 }
