@@ -1,3 +1,4 @@
+
 pipeline {
     agent {
         label 'ecs2'
@@ -88,7 +89,7 @@ pipeline {
         }
 
         failure {
-            echo 'Terraform pipeline failed. Check the stage logs for the exact error.'
+            echo 'Terraform deployment failed. Check the console output.'
         }
 
         always {
